@@ -1,0 +1,16 @@
+# Build-Ergebnisse
+scalable-cli/target/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/*/build/
+android/app/src/main/jniLibs/
+*.apk
+*.aab
+# Lokale Pfade, Schlüssel
+android/local.properties
+*.jks
+*.keystore
+.idea/
+# Kursdaten von Yahoo nicht weiterverbreiten – werden per tools/fetch_history.py geladen
+data/
