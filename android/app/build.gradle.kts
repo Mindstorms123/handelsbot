@@ -1,6 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// Release-Schlüssel liegt außerhalb des Repos. Pfad per HANDELSBOT_SIGNING überschreibbar.
+val signingProps = Properties().apply {
+    val f = file(System.getenv("HANDELSBOT_SIGNING") ?: "${System.getProperty("user.home")}/.android/handelsbot-release.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -11,15 +19,24 @@ android {
         applicationId = "app.handelsbot"
         minSdk = 31 // Android 12: Benachrichtigungs-Aktionen mit Geräteentsperrung
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         ndk { abiFilters += "arm64-v8a" } // Pixel 8a, die CLI gibt es nur für arm64
+    }
+
+    signingConfigs {
+        if (signingProps.containsKey("storeFile")) create("release") {
+            storeFile = file(signingProps.getProperty("storeFile"))
+            storePassword = signingProps.getProperty("storePassword")
+            keyAlias = signingProps.getProperty("keyAlias")
+            keyPassword = signingProps.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") // ohne Schlüssel: unsigniert
         }
     }
 
